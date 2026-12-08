@@ -2,6 +2,8 @@
 
 Windows 上的 Markdown 编辑器。逐字节保真的文档内核、本地知识库、技能编辑器，界面用 Tauri 2 与 TypeScript 重写。
 
+下载现成的安装包与便携版：[Releases](https://github.com/longteng-H/Quire/releases/latest)。
+
 > 对外名 **Quire**，内部代号仍是 `vellora`：crate 名、`tech.mirad.vellora` 标识符、`vel-` 样式前缀、`text/vellora-path` 拖拽 MIME 全部保留。改名只动展示层，迁移成本大于收益。
 
 ## 核心来源

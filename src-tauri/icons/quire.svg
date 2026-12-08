@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- Quire app icon. A hash mark in round-capped strokes: the markdown heading
+       symbol, with the upper bar in the brand orange (a lit title line).
+       Master artwork — edit this file, then rebuild the raster set with
+       `.devdocs/icon-build-from-svg.mjs src-tauri/icons/quire.svg
+        src-tauri/icons` so the SVG and the .ico never drift apart. -->
+  <rect x="48" y="48" width="928" height="928" rx="232" fill="#FDF8EF"/>
+  <path d="M372 264 372 760M652 264 652 760" stroke="#373736" stroke-width="140" stroke-linecap="round"/>
+  <path d="M216 380 808 380" stroke="#D55D36" stroke-width="140" stroke-linecap="round"/>
+  <path d="M216 644 808 644" stroke="#373736" stroke-width="140" stroke-linecap="round"/>
+</svg>

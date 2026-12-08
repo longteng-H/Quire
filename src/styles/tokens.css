@@ -1,0 +1,179 @@
+/* Design tokens, transcribed from qt-app/src/theme.h through spec 01.
+   Every literal here has a source line in that document; do not "improve" a
+   value without checking the doc, the Qt build is the reference. */
+
+:root {
+  color-scheme: light;
+
+  /* Surfaces and text (three surfaces, four text levels) */
+  --vel-bg: #f4f4f1;
+  --vel-surface: #fffefd;
+  --vel-raised: #ffffff;
+  --vel-text: #0b0b0b;
+  --vel-muted: #52514e;
+  --vel-faint: #898781;
+  --vel-disabled: #b6b5b2;
+  --vel-primary-hover: #2c2c2a;
+
+  /* Ink overlays. Qt stores alpha as 0-255; CSS needs 0-1. */
+  --vel-ink: 11, 11, 11;
+  --vel-border: rgba(var(--vel-ink), 0.157);
+  --vel-border-strong: rgba(var(--vel-ink), 0.251);
+  --vel-hover: rgba(var(--vel-ink), 0.059);
+  --vel-pressed: rgba(var(--vel-ink), 0.11);
+  --vel-scrollbar-thumb: rgba(var(--vel-ink), 0.2);
+  --vel-scrollbar-thumb-hover: rgba(var(--vel-ink), 0.349);
+  --vel-code-scroll-track: rgba(var(--vel-ink), 0.063);
+  --vel-code-scroll-thumb: rgba(var(--vel-ink), 0.275);
+
+  /* Semantics */
+  --vel-code-bg: #eeede9;
+  --vel-selection-bg: #e8d8c8;
+  --vel-selection-text: #0b0b0b;
+  --vel-search-current-bg: #9a4f35;
+  --vel-search-current-text: #ffffff;
+  --vel-search-hit: #f3e6bd;
+  --vel-danger: #bd503f;
+  --vel-danger-text: #a33125;
+  --vel-danger-bg: #faeeeb;
+  --vel-danger-bg-hover: #f5dfd9;
+
+  /* Scrim and shadow */
+  --vel-scrim: rgba(11, 11, 11, 0.361);
+  --vel-shadow: 0 8px 24px rgba(0, 0, 0, 0.157);
+  --vel-shadow-modal: 0 18px 56px rgba(0, 0, 0, 0.188);
+
+  /* Sizes */
+  --vel-toolbar-height: 52px;
+  --vel-rail-width: 48px;
+  --vel-sidebar-width: 232px;
+  --vel-tools-width: 188px;
+  --vel-control-height: 32px;
+  --vel-search-width: 360px;
+  --vel-document-padding-inline: 32px;
+  --vel-document-max-width: 800px;
+  --vel-radius-control: 8px;
+  --vel-radius-floating: 16px;
+
+  /* Typography: the JS shell rewrites these four from the settings. */
+  --vel-body-size: 16px;
+  --vel-line-height-factor: 1.75;
+  --vel-body-line-height: 28px;
+  --vel-code-size: 14px;
+  --vel-code-line-height: 25.6px;
+  --vel-font-ui: "Segoe UI Variable", "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI",
+    sans-serif;
+  --vel-font-mono: "Cascadia Code", Consolas, "Microsoft YaHei UI", monospace;
+
+  /* Motion */
+  --vel-ease-surface: cubic-bezier(0.165, 0.84, 0.44, 1);
+  --vel-ease-sidebar-in: cubic-bezier(0.16, 0.84, 0.32, 1);
+  --vel-ease-sidebar-out: cubic-bezier(0.45, 0, 0.7, 0.25);
+  --vel-ease-out: cubic-bezier(0.215, 0.61, 0.355, 1);
+  --vel-ease-in-out: cubic-bezier(0.645, 0.045, 0.355, 1);
+  --vel-dur-hover: 140ms;
+  --vel-dur-surface: 200ms;
+  --vel-dur-sidebar-in: 220ms;
+  --vel-dur-sidebar-out: 170ms;
+
+  /* Accent: indigo, the default. Other sets below. */
+  --vel-accent: #184f95;
+  --vel-focus-ring: #2a78d6;
+  --vel-link-underline: rgba(24, 79, 149, 0.45);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --vel-bg: #131312;
+  --vel-surface: #1b1b19;
+  --vel-raised: #2a2a27;
+  --vel-text: #ededeb;
+  --vel-muted: #a3a29e;
+  --vel-faint: #767570;
+  --vel-disabled: #5c5b57;
+  --vel-primary-hover: #d8d8d4;
+  --vel-ink: 240, 240, 236;
+  --vel-border: rgba(var(--vel-ink), 0.165);
+  --vel-border-strong: rgba(var(--vel-ink), 0.275);
+  --vel-hover: rgba(var(--vel-ink), 0.078);
+  --vel-pressed: rgba(var(--vel-ink), 0.141);
+  --vel-scrollbar-thumb: rgba(var(--vel-ink), 0.22);
+  --vel-scrollbar-thumb-hover: rgba(var(--vel-ink), 0.38);
+  --vel-code-scroll-track: rgba(var(--vel-ink), 0.078);
+  --vel-code-scroll-thumb: rgba(var(--vel-ink), 0.298);
+  --vel-code-bg: #242421;
+  --vel-selection-bg: #4a3b2e;
+  --vel-selection-text: #ededeb;
+  --vel-search-current-bg: #a84f32;
+  --vel-search-hit: #594a21;
+  --vel-danger: #e57363;
+  --vel-danger-text: #f08070;
+  --vel-danger-bg: #3b2220;
+  --vel-danger-bg-hover: #4b2b28;
+  --vel-scrim: rgba(0, 0, 0, 0.588);
+  --vel-shadow: 0 8px 24px rgba(0, 0, 0, 0.471);
+  --vel-shadow-modal: 0 18px 56px rgba(0, 0, 0, 0.627);
+}
+
+/* Five accents. Each pair is checked against its own surface in theme.h. */
+[data-accent="teal"] {
+  --vel-accent: #0d5f52;
+  --vel-focus-ring: #12897a;
+  --vel-link-underline: rgba(13, 95, 82, 0.45);
+}
+[data-accent="violet"] {
+  --vel-accent: #5b3d8f;
+  --vel-focus-ring: #7a56b5;
+  --vel-link-underline: rgba(91, 61, 143, 0.45);
+}
+[data-accent="amber"] {
+  --vel-accent: #8a5a00;
+  --vel-focus-ring: #b07800;
+  --vel-link-underline: rgba(138, 90, 0, 0.45);
+}
+[data-accent="rose"] {
+  --vel-accent: #9c2f52;
+  --vel-focus-ring: #c04069;
+  --vel-link-underline: rgba(156, 47, 82, 0.45);
+}
+
+[data-theme="dark"][data-accent="indigo"] {
+  --vel-accent: #6cb0f5;
+  --vel-focus-ring: #5aa3f0;
+  --vel-link-underline: rgba(108, 176, 245, 0.62);
+}
+[data-theme="dark"][data-accent="teal"] {
+  --vel-accent: #4fc7b0;
+  --vel-focus-ring: #6bd8c6;
+  --vel-link-underline: rgba(79, 199, 176, 0.62);
+}
+[data-theme="dark"][data-accent="violet"] {
+  --vel-accent: #b79bf0;
+  --vel-focus-ring: #c7b0f7;
+  --vel-link-underline: rgba(183, 155, 240, 0.62);
+}
+[data-theme="dark"][data-accent="amber"] {
+  --vel-accent: #e0a83c;
+  --vel-focus-ring: #f0bf63;
+  --vel-link-underline: rgba(224, 168, 60, 0.62);
+}
+[data-theme="dark"][data-accent="rose"] {
+  --vel-accent: #f08cae;
+  --vel-focus-ring: #f7a9c2;
+  --vel-link-underline: rgba(240, 140, 174, 0.62);
+}
+
+/* "关闭动画" means no transition, not a slower one. */
+[data-motion="reduced"] *,
+[data-motion="reduced"] *::before,
+[data-motion="reduced"] *::after {
+  transition-duration: 0ms !important;
+  animation-duration: 0ms !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) * {
+    transition-duration: 0ms !important;
+    animation-duration: 0ms !important;
+  }
+}

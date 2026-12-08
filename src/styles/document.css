@@ -1,0 +1,481 @@
+/* Body typography, transcribed from spec 05.  The rhythm values (28 px body
+   line, 25.6 px code line, 42 px table row) are the ones the Qt regressions
+   assert, so they are expressed with the same formulas rather than eyeballed. */
+
+.vel-render {
+  font-family: var(--vel-font-ui);
+  font-size: var(--vel-body-size);
+  line-height: var(--vel-body-line-height);
+  color: var(--vel-text);
+  outline: none;
+  caret-color: var(--vel-text);
+  user-select: text;
+  overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased;
+  /* Headings scale from the body size: (base * body + 8) / 16. */
+  --vel-h1: calc((30 * var(--vel-body-size) + 8px) / 16);
+  --vel-h2: calc((24 * var(--vel-body-size) + 8px) / 16);
+  --vel-h3: calc((20 * var(--vel-body-size) + 8px) / 16);
+  --vel-h4: calc((18 * var(--vel-body-size) + 8px) / 16);
+  --vel-h5: calc((16 * var(--vel-body-size) + 8px) / 16);
+  --vel-h6: var(--vel-h5);
+}
+
+.vel-render > *:first-child {
+  margin-top: 0 !important;
+}
+
+.vel-p {
+  margin: 16px 0 0;
+  min-height: var(--vel-body-line-height);
+  white-space: pre-wrap;
+}
+
+/* Chinese first-line indent: two full-width spaces, top-level Han paragraphs
+   only.  Lists, quotes, headings, code, tables and images never indent. */
+.vel-p--han {
+  text-indent: 2em;
+}
+
+.vel-h {
+  margin: 32px 0 0;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: pre-wrap;
+}
+
+.vel-h--1 {
+  font-size: var(--vel-h1);
+}
+.vel-h--2 {
+  font-size: var(--vel-h2);
+}
+.vel-h--3 {
+  font-size: var(--vel-h3);
+}
+.vel-h--4 {
+  font-size: var(--vel-h4);
+}
+.vel-h--5,
+.vel-h--6 {
+  font-size: var(--vel-h5);
+}
+
+.vel-render strong {
+  font-weight: 600;
+}
+
+.vel-link {
+  color: var(--vel-accent);
+  text-decoration: underline;
+  text-decoration-color: var(--vel-link-underline);
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.vel-inline-code {
+  font-family: var(--vel-font-mono);
+  font-size: var(--vel-code-size);
+  padding: 1.4px 4.9px;
+  border-radius: 4px;
+  background: var(--vel-code-bg);
+}
+
+.vel-image {
+  max-width: 100%;
+  height: auto;
+  border-radius: 6px;
+  display: inline-block;
+  vertical-align: bottom;
+}
+
+.vel-image--block {
+  display: block;
+  margin-top: 16px;
+}
+
+.vel-image-missing {
+  display: inline-block;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--vel-danger-bg);
+  color: var(--vel-danger);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+/* ------------------------------------------------------------------- lists */
+
+.vel-list {
+  margin: 16px 0 0;
+  padding-left: 24px;
+  list-style: none;
+}
+
+.vel-list .vel-list {
+  margin-top: 4px;
+}
+
+.vel-list__item {
+  position: relative;
+  margin-top: 4px;
+  min-height: var(--vel-body-line-height);
+}
+
+.vel-list__item:first-child {
+  margin-top: 0;
+}
+
+.vel-list > .vel-list__item:first-child {
+  margin-top: 16px;
+}
+
+.vel-list__marker {
+  position: absolute;
+  left: -24px;
+  width: 24px;
+  user-select: none;
+}
+
+.vel-list__marker--bullet::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-left: 3px;
+  vertical-align: middle;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.vel-list .vel-list .vel-list__marker--bullet::before {
+  background: none;
+  box-shadow: inset 0 0 0 1px currentColor;
+  width: 5px;
+  height: 5px;
+}
+
+.vel-list__marker--ordered {
+  text-align: right;
+  padding-right: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.vel-list__marker--task {
+  font-family: var(--vel-font-ui);
+  line-height: inherit;
+}
+
+.vel-quote {
+  margin: 16px 0 0;
+  padding-left: 18px;
+  border-left: 2px solid var(--vel-border-strong);
+  color: var(--vel-muted);
+}
+
+.vel-quote > *:first-child {
+  margin-top: 0;
+}
+
+/* --------------------------------------------------------------- code block */
+
+.vel-code {
+  position: relative;
+  margin: 16px 0 0;
+  border: 1px solid var(--vel-border);
+  border-radius: 12px;
+  background: var(--vel-code-bg);
+  overflow: hidden;
+}
+
+.vel-code__clip {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 16px;
+}
+
+.vel-code__pre {
+  margin: 0;
+  font-family: var(--vel-font-mono);
+  font-size: var(--vel-code-size);
+  line-height: var(--vel-code-line-height);
+  white-space: pre;
+  tab-size: 4;
+  color: var(--vel-text);
+}
+
+.vel-code__copy {
+  position: absolute;
+  top: 8px;
+  right: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  color: var(--vel-muted);
+  opacity: 0;
+  transition: opacity var(--vel-dur-hover) var(--vel-ease-out),
+    background var(--vel-dur-hover) var(--vel-ease-out);
+}
+
+.vel-code__copy svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* Visible while the pointer is over the block, while the caret is inside it, or
+   while a result label is showing. */
+.vel-code:hover .vel-code__copy,
+.vel-code:focus-within .vel-code__copy,
+.vel-code__copy:focus-visible {
+  opacity: 1;
+}
+
+.vel-code__copy:hover {
+  background: var(--vel-border);
+}
+
+.vel-code__label {
+  position: absolute;
+  top: 8px;
+  right: 44px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 6px;
+  border-radius: 6px;
+  background: var(--vel-surface);
+  color: var(--vel-muted);
+  font-family: var(--vel-font-ui);
+  font-size: 13px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* ------------------------------------------------------------------- table */
+
+.vel-tablewrap {
+  margin: 16px 0 0;
+  overflow-x: auto;
+}
+
+.vel-table {
+  border-collapse: collapse;
+  border-spacing: 0;
+  font-size: var(--vel-body-size);
+  line-height: var(--vel-body-line-height);
+}
+
+.vel-table th,
+.vel-table td {
+  border: 1px solid var(--vel-border);
+  padding: 7px 10px;
+  text-align: left;
+  vertical-align: top;
+  min-width: 96px;
+}
+
+.vel-table th {
+  font-weight: 700;
+}
+
+.vel-table p {
+  margin: 0;
+}
+
+.vel-table td[data-align="center"],
+.vel-table th[data-align="center"] {
+  text-align: center;
+}
+.vel-table td[data-align="right"],
+.vel-table th[data-align="right"] {
+  text-align: right;
+}
+
+/* ------------------------------------------------------------- rule and raw */
+
+.vel-rule {
+  margin: 24px 0 0;
+  border: 0;
+  border-top: 1px solid var(--vel-border);
+}
+
+.vel-raw {
+  margin: 16px 0 0;
+  color: var(--vel-muted);
+}
+
+.vel-raw--preview {
+  color: var(--vel-text);
+}
+
+/* ----------------------------------------------------------- search marks */
+
+.vel-mark {
+  background: var(--vel-search-hit);
+  color: inherit;
+  border-radius: 2px;
+}
+
+.vel-mark--current {
+  background: var(--vel-search-current-bg);
+  color: var(--vel-search-current-text);
+}
+
+/* --------------------------------------------------------------- editing */
+
+.vel-render[contenteditable="true"]:focus {
+  outline: none;
+}
+
+.vel-render [data-block]:empty::after {
+  content: "";
+  display: inline-block;
+}
+
+/* A block being edited keeps its own caret; the Qt build hides the caret while
+   an IME composition is active and paints the preedit itself. */
+.vel-render[data-composing="true"] {
+  caret-color: transparent;
+}
+
+.vel-empty-block {
+  min-height: var(--vel-body-line-height);
+}
+
+/* Floating format bar and link editor (spec 06 geometry). */
+.vel-formatbar {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 38px;
+  padding: 4px;
+  border: 1px solid var(--vel-border);
+  border-radius: 10px;
+  background: var(--vel-raised);
+  box-shadow: var(--vel-shadow);
+  z-index: 25;
+  animation: vel-surface-in var(--vel-dur-surface) var(--vel-ease-surface);
+}
+
+.vel-formatbar[hidden] {
+  display: none;
+}
+
+.vel-formatbar__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 28px;
+  border-radius: 6px;
+  color: var(--vel-muted);
+  font-size: 12px;
+}
+
+.vel-formatbar__btn:hover {
+  background: var(--vel-hover);
+  color: var(--vel-text);
+}
+
+/* A mark the selection already carries: pressing it again removes it. */
+.vel-formatbar__btn[data-active="true"] {
+  background: var(--vel-pressed);
+  color: var(--vel-text);
+}
+
+.vel-formatbar__sep {
+  width: 1px;
+  height: 18px;
+  margin: 0 3px;
+  background: var(--vel-border);
+}
+
+.vel-formatbar__code {
+  font-family: var(--vel-font-mono);
+  font-size: 10px;
+}
+
+.vel-linkeditor {
+  position: absolute;
+  width: 330px;
+  padding: 12px;
+  border: 1px solid var(--vel-border);
+  border-radius: 12px;
+  background: var(--vel-raised);
+  box-shadow: var(--vel-shadow);
+  z-index: 30;
+  display: grid;
+  gap: 8px;
+  animation: vel-surface-in var(--vel-dur-surface) var(--vel-ease-surface);
+}
+
+.vel-linkeditor[hidden] {
+  display: none;
+}
+
+.vel-linkeditor__field {
+  display: grid;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--vel-muted);
+}
+
+.vel-linkeditor__field input {
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid var(--vel-border);
+  border-radius: 7px;
+  background: var(--vel-surface);
+  color: var(--vel-text);
+  font-size: 13px;
+  outline: none;
+  user-select: text;
+}
+
+.vel-linkeditor__field input:focus {
+  border-color: var(--vel-focus-ring);
+}
+
+.vel-linkeditor__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* CSS Custom Highlight API: search never mutates the document, so extraction
+   and undo keep seeing the real text. */
+::highlight(vel-hit) {
+  background-color: var(--vel-search-hit);
+  color: inherit;
+}
+
+::highlight(vel-current) {
+  background-color: var(--vel-search-current-bg);
+  color: var(--vel-search-current-text);
+}
+
+/* Syntax highlighting uses the three token classes from code_highlight.cpp:
+   strong (keywords, tags, function names), comment, and everything else in
+   muted(). No other colours are introduced. The ranges are painted by the
+   browser, so the text inside the block stays plain and editable. */
+.vel-code[data-highlight="true"] .vel-code__pre {
+  color: var(--vel-muted);
+}
+
+::highlight(vel-code-strong) {
+  color: var(--vel-text);
+  font-weight: 600;
+}
+
+::highlight(vel-code-comment) {
+  color: var(--vel-muted);
+  font-style: italic;
+}
+
+::highlight(vel-code-emphasis) {
+  font-style: italic;
+}

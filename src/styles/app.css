@@ -1,0 +1,2838 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+}
+
+body {
+  font-family: var(--vel-font-ui);
+  font-size: 14px;
+  color: var(--vel-text);
+  background: var(--vel-bg);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+/* `hidden` must win over the display values used for layout containers. */
+[hidden] {
+  display: none !important;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.vel-sprite {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+/* ------------------------------------------------------------------ window */
+
+.vel-window {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background: var(--vel-bg);
+}
+
+.vel-body {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+/* ----------------------------------------------------------------- toolbar */
+
+.vel-toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 6px;
+  height: var(--vel-toolbar-height);
+  padding: 0 10px;
+  background: var(--vel-bg);
+  border-bottom: 1px solid var(--vel-border);
+  flex: none;
+}
+
+.vel-toolbar__left,
+.vel-toolbar__right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.vel-toolbar__right {
+  justify-content: flex-end;
+}
+
+/* Divides the file actions from the document name, so 「新建 / 打开 / 保存」
+   reads as one group instead of three buttons followed by a stray title. */
+.vel-toolbar__sep {
+  width: 1px;
+  height: 18px;
+  margin: 0 2px;
+  background: var(--vel-border);
+  flex: none;
+}
+
+.vel-iconbtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--vel-control-height);
+  height: var(--vel-control-height);
+  border-radius: var(--vel-radius-control);
+  color: var(--vel-muted);
+  transition: background var(--vel-dur-hover) var(--vel-ease-out),
+    color var(--vel-dur-hover) var(--vel-ease-out);
+}
+
+.vel-iconbtn svg {
+  width: 20px;
+  height: 20px;
+}
+
+.vel-iconbtn:hover {
+  background: var(--vel-hover);
+}
+
+.vel-iconbtn:active {
+  background: var(--vel-pressed);
+}
+
+.vel-iconbtn[data-checked="true"] {
+  color: var(--vel-accent);
+  background: color-mix(in srgb, var(--vel-accent) 14%, transparent);
+}
+
+.vel-iconbtn--sm {
+  width: 26px;
+  height: 26px;
+}
+
+.vel-iconbtn--sm svg {
+  width: 16px;
+  height: 16px;
+}
+
+.vel-textbtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: var(--vel-control-height);
+  padding: 0 8px;
+  border-radius: var(--vel-radius-control);
+  font-size: 13px;
+  color: var(--vel-text);
+  transition: background var(--vel-dur-hover) var(--vel-ease-out);
+}
+
+.vel-textbtn svg {
+  width: 16px;
+  height: 16px;
+  color: var(--vel-muted);
+}
+
+.vel-textbtn:hover {
+  background: var(--vel-hover);
+}
+
+.vel-textbtn[data-primary="true"] {
+  background: var(--vel-text);
+  color: var(--vel-surface);
+}
+
+.vel-textbtn[data-primary="true"] svg {
+  color: var(--vel-surface);
+}
+
+.vel-textbtn:disabled,
+.vel-iconbtn:disabled {
+  color: var(--vel-disabled);
+  cursor: default;
+  background: none;
+}
+
+.vel-textbtn:disabled svg {
+  color: var(--vel-disabled);
+}
+
+/* The rail keeps its shape when a file is closed; only the icon fades, so the
+   layout does not shift as documents come and go. */
+.vel-rail__btn:disabled {
+  color: var(--vel-disabled);
+  background: none;
+  cursor: default;
+}
+
+.vel-identity {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  padding: 0 4px;
+}
+
+.vel-identity__name {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--vel-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.vel-identity__status {
+  flex: none;
+  font-size: 11px;
+  color: var(--vel-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.vel-identity__status[data-dirty="true"]::before {
+  content: "● ";
+  color: var(--vel-muted);
+}
+
+/* At the default 820px window the three file actions and the centred view switch
+   leave ~50px for the document name, so even 「未命名.md」 came back as
+   「未命名…」. The name earns the room more than the words do: below 900 the
+   status collapses, and the save button turning solid is the dirty signal. */
+@media (max-width: 899px) {
+  .vel-identity__status {
+    display: none;
+  }
+}
+
+/* Export keeps its word where there is room; below the first breakpoint it is
+   an icon like the tool toggle, so the file name keeps its 99px. */
+@media (max-width: 1023px) {
+  .vel-textbtn--compact span {
+    display: none;
+  }
+
+  .vel-textbtn--compact {
+    width: 32px;
+    padding: 0;
+    justify-content: center;
+  }
+}
+
+.vel-segmented {
+  position: relative;
+  display: inline-flex;
+  padding: 2px;
+  border-radius: var(--vel-radius-control);
+  background: var(--vel-hover);
+}
+
+.vel-segmented__thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: calc(50% - 2px);
+  height: calc(100% - 4px);
+  border-radius: 6px;
+  background: var(--vel-raised);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+  transition: transform 120ms var(--vel-ease-out);
+}
+
+.vel-segmented[data-mode="source"] .vel-segmented__thumb {
+  transform: translateX(100%);
+}
+
+.vel-segmented__btn {
+  position: relative;
+  z-index: 1;
+  height: 26px;
+  padding: 0 12px;
+  font-size: 12px;
+  color: var(--vel-muted);
+  border-radius: 6px;
+}
+
+.vel-segmented__btn[aria-checked="true"] {
+  color: var(--vel-text);
+  font-weight: 500;
+}
+
+.vel-segmented__btn:disabled {
+  color: var(--vel-disabled);
+}
+
+/* -------------------------------------------------------------------- rail */
+
+.vel-rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: var(--vel-rail-width);
+  padding: 8px 0;
+  flex: none;
+}
+
+.vel-rail__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--vel-radius-control);
+  color: var(--vel-muted);
+  transition: background 140ms var(--vel-ease-out);
+}
+
+.vel-rail__btn svg {
+  width: 20px;
+  height: 20px;
+}
+
+.vel-rail__btn:hover {
+  background: var(--vel-hover);
+}
+
+.vel-rail__btn[data-checked="true"] {
+  color: var(--vel-accent);
+  background: color-mix(in srgb, var(--vel-accent) 12%, transparent);
+}
+
+.vel-rail__spacer {
+  flex: 1;
+}
+
+/* Views live above the line, the search tool below it: without the divider the
+   three icons read as one list of equal things. */
+.vel-rail__divider {
+  width: 22px;
+  height: 1px;
+  margin: 4px 0;
+  background: var(--vel-border);
+  flex: none;
+}
+
+/* ------------------------------------------------------------------ sidebar */
+
+.vel-side {
+  display: flex;
+  flex-direction: column;
+  width: var(--vel-sidebar-width);
+  flex: none;
+  overflow: hidden;
+  background: var(--vel-bg);
+  transition: width var(--vel-dur-sidebar-in) var(--vel-ease-sidebar-in);
+}
+
+.vel-side[data-open="false"] {
+  width: 0;
+}
+
+/* The rail is the only view switcher, so this row names what is open rather
+   than offering a second pair of tabs next to the same two rail buttons. */
+.vel-side__head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 36px;
+  /* 16 = the file pane's own 8px padding plus the header's 8px, so the view
+     name, the folder name and the close button all sit on the same two edges
+     as the tree below them. */
+  padding: 0 16px;
+  flex: none;
+}
+
+.vel-side__title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--vel-text);
+  letter-spacing: 0.01em;
+}
+
+.vel-side__spacer {
+  flex: 1;
+}
+
+.vel-side__stack {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+.vel-files,
+.vel-outline {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  padding: 0 8px 8px;
+}
+
+.vel-files__header {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 30px;
+  padding: 0 8px;
+  flex: none;
+}
+
+.vel-files__title {
+  flex: 1;
+  min-width: 0;
+  font-size: 11px;
+  color: var(--vel-faint);
+  text-transform: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.vel-tree,
+.vel-outline__list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.vel-files__empty {
+  margin: 12px 8px;
+  font-size: 12px;
+  color: var(--vel-faint);
+}
+
+.vel-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding-right: 8px;
+  border-radius: 6px;
+  font-size: 13px;
+  color: var(--vel-text);
+  cursor: default;
+  position: relative;
+}
+
+.vel-row:hover {
+  background: var(--vel-hover);
+}
+
+.vel-row[data-current="true"] {
+  background: var(--vel-selection-bg);
+  font-weight: 500;
+}
+
+.vel-row[data-drop="true"] {
+  outline: 1px solid var(--vel-accent);
+  outline-offset: -1px;
+}
+
+.vel-row__strip {
+  width: 3px;
+  height: 100%;
+  border-radius: 2px;
+  flex: none;
+}
+
+.vel-row[data-current="true"] .vel-row__strip {
+  background: var(--vel-accent);
+}
+
+.vel-row__branch {
+  display: inline-flex;
+  width: 14px;
+  height: 14px;
+  flex: none;
+  color: var(--vel-faint);
+  transition: transform 120ms var(--vel-ease-out);
+}
+
+.vel-row__branch svg {
+  width: 14px;
+  height: 14px;
+}
+
+.vel-row[data-expanded="true"] .vel-row__branch {
+  transform: rotate(90deg);
+}
+
+.vel-row__branch--empty {
+  visibility: hidden;
+}
+
+.vel-row__icon {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  color: var(--vel-muted);
+}
+
+.vel-row__icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.vel-row__name {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.vel-row__ext {
+  color: var(--vel-faint);
+}
+
+.vel-row__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--vel-accent);
+  flex: none;
+  display: none;
+}
+
+.vel-row[data-dirty="true"] .vel-row__dot {
+  display: block;
+}
+
+.vel-rename {
+  width: 100%;
+  height: 24px;
+  margin: 1px 0;
+  padding: 0 6px;
+  border: 1px solid var(--vel-focus-ring);
+  border-radius: 5px;
+  background: var(--vel-raised);
+  font-size: 13px;
+  outline: none;
+  user-select: text;
+}
+
+/* Knowledge view ---------------------------------------------------------- */
+
+.vel-library {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  padding: 0 8px 8px;
+}
+
+.vel-library__search {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: var(--vel-control-height);
+  margin-bottom: 6px;
+  padding: 0 2px 0 8px;
+  border: 1px solid var(--vel-border);
+  border-radius: var(--vel-radius-control);
+  background: var(--vel-surface);
+  flex: none;
+}
+
+.vel-library__search:focus-within {
+  border-color: var(--vel-border-strong);
+}
+
+.vel-library__glyph {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  color: var(--vel-faint);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+
+.vel-library__input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--vel-text);
+  font: inherit;
+  font-size: 13px;
+  outline: none;
+}
+
+.vel-library__input::placeholder {
+  color: var(--vel-faint);
+}
+
+.vel-library__filters {
+  display: flex;
+  gap: 4px;
+  flex: none;
+  margin-bottom: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.vel-library__filters::-webkit-scrollbar {
+  display: none;
+}
+
+.vel-library__chip {
+  flex: none;
+  height: 22px;
+  padding: 0 9px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  background: var(--vel-hover);
+  color: var(--vel-muted);
+  font: inherit;
+  font-size: 11px;
+  cursor: default;
+  white-space: nowrap;
+}
+
+.vel-library__chip:hover {
+  background: var(--vel-pressed);
+}
+
+/* The selected chip has to be legible without a colour accent: one library
+   selected is a filter, not a destination. */
+.vel-library__chip[data-checked="true"] {
+  background: var(--vel-selection-bg);
+  color: var(--vel-text);
+  border-color: var(--vel-border);
+}
+
+.vel-library__chip--add {
+  padding: 0 7px;
+  font-size: 12px;
+}
+
+.vel-library__results {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  margin: 0 -4px;
+  padding: 0 4px;
+}
+
+.vel-hit {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  padding: 7px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: default;
+}
+
+.vel-hit:hover {
+  background: var(--vel-hover);
+}
+
+.vel-hit__title {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--vel-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.vel-hit__meta {
+  font-size: 11px;
+  color: var(--vel-faint);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.vel-hit__snippet {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--vel-muted);
+}
+
+.vel-hit__mark {
+  padding: 0 1px;
+  border-radius: 2px;
+  background: var(--vel-search-hit);
+  color: inherit;
+}
+
+.vel-library__empty {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 16px 8px;
+}
+
+.vel-library__empty[hidden] {
+  display: none;
+}
+
+.vel-library__empty-title {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--vel-muted);
+}
+
+.vel-library__empty-hint {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--vel-faint);
+}
+
+.vel-library__empty .vel-btn {
+  height: 26px;
+  padding: 0 10px;
+  font-size: 12px;
+}
+
+.vel-library__footer {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  flex: none;
+  padding: 0 2px 0 8px;
+}
+
+.vel-library__status {
+  flex: 1;
+  min-width: 0;
+  font-size: 11px;
+  color: var(--vel-faint);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* A search hit jumps the reader to a segment; the flash says where it landed
+   without leaving anything behind. */
+.vel-seg[data-flash="true"] {
+  animation: vel-flash 1.2s var(--vel-ease-surface);
+}
+
+@keyframes vel-flash {
+  0%,
+  30% {
+    background: var(--vel-search-hit);
+  }
+  100% {
+    background: transparent;
+  }
+}
+
+.vel-outline__row {
+  display: flex;
+  align-items: center;
+  height: 26px;
+  padding-right: 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  color: var(--vel-muted);
+  cursor: default;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.vel-outline__row:hover {
+  background: var(--vel-hover);
+}
+
+.vel-outline__row[data-current="true"] {
+  color: var(--vel-accent);
+  font-weight: 500;
+}
+
+.vel-outline__row[data-level="1"] {
+  padding-left: 8px;
+  color: var(--vel-text);
+}
+.vel-outline__row[data-level="2"] {
+  padding-left: 20px;
+}
+.vel-outline__row[data-level="3"] {
+  padding-left: 32px;
+}
+.vel-outline__row[data-level="4"] {
+  padding-left: 44px;
+}
+.vel-outline__row[data-level="5"] {
+  padding-left: 56px;
+}
+.vel-outline__row[data-level="6"] {
+  padding-left: 68px;
+}
+
+/* ------------------------------------------------------------------ content */
+
+.vel-content {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  background: var(--vel-surface);
+  border-left: 1px solid var(--vel-border);
+  border-right: 1px solid var(--vel-border);
+}
+
+.vel-doc {
+  flex: 1;
+  min-height: 0;
+  overflow-y: scroll;
+  overflow-x: hidden;
+  outline: none;
+}
+
+.vel-doc__page {
+  padding: 32px 0 96px;
+}
+
+.vel-doc__column {
+  max-width: var(--vel-document-max-width);
+  margin: 0 auto;
+  padding: 0 var(--vel-document-padding-inline);
+}
+
+.vel-window[data-measure="fill"] .vel-doc__column {
+  max-width: none;
+}
+
+.vel-source {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  padding: 32px var(--vel-document-padding-inline);
+  border: 0;
+  outline: none;
+  resize: none;
+  background: var(--vel-surface);
+  color: var(--vel-text);
+  font-family: var(--vel-font-mono);
+  font-size: var(--vel-code-size);
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  user-select: text;
+}
+
+/* --------------------------------------------------------------- empty state */
+
+.vel-empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  text-align: center;
+  gap: 6px;
+  outline: none;
+}
+
+.vel-empty__icon {
+  width: 48px;
+  height: 48px;
+  color: var(--vel-faint);
+  opacity: 0.7;
+}
+
+.vel-empty__icon svg {
+  width: 48px;
+  height: 48px;
+}
+
+.vel-empty__title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--vel-text);
+}
+
+.vel-empty__hint {
+  margin: 0;
+  max-width: calc(100% - 64px);
+  font-size: 13px;
+  color: var(--vel-muted);
+}
+
+.vel-empty__button {
+  margin-top: 8px;
+  height: var(--vel-control-height);
+  padding: 0 12px;
+  border: 1px solid var(--vel-border);
+  border-radius: var(--vel-radius-control);
+  font-size: 13px;
+  color: var(--vel-text);
+  background: var(--vel-raised);
+}
+
+.vel-empty__button:hover {
+  background: var(--vel-hover);
+}
+
+/* ------------------------------------------------------------------- tools */
+
+.vel-tools {
+  display: flex;
+  flex-direction: column;
+  width: var(--vel-tools-width);
+  flex: none;
+  padding: 0 12px 8px;
+  /* Three groups no longer fit a short window, so the panel scrolls instead of
+     clipping the last row. */
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  background: var(--vel-bg);
+  transition: width 220ms var(--vel-ease-sidebar-in);
+}
+
+.vel-tools[data-open="false"] {
+  width: 0;
+  padding: 0;
+}
+
+.vel-tools__title {
+  margin: 0;
+  height: 30px;
+  line-height: 30px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--vel-text);
+}
+
+.vel-tools__group {
+  margin: 4px 0 4px;
+  height: 34px;
+  line-height: 34px;
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--vel-faint);
+}
+
+.vel-tools__card {
+  padding: 8px;
+  border: 1px solid var(--vel-border);
+  border-radius: 10px;
+  background: var(--vel-surface);
+}
+
+.vel-tools__row {
+  display: flex;
+  gap: 2px;
+  margin-bottom: 5px;
+}
+
+.vel-tools__row:last-child {
+  margin-bottom: 0;
+}
+
+.vel-tools__mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 33px;
+  height: 30px;
+  border-radius: 6px;
+  font-size: 13px;
+  color: var(--vel-text);
+}
+
+.vel-tools__mark svg {
+  width: 17px;
+  height: 17px;
+}
+
+.vel-tools__mark:hover {
+  background: var(--vel-hover);
+}
+
+.vel-tools__mark[data-active="true"] {
+  color: var(--vel-accent);
+  background: color-mix(in srgb, var(--vel-accent) 14%, transparent);
+}
+
+.vel-tools__code {
+  font-family: var(--vel-font-mono);
+  font-size: 11px;
+}
+
+.vel-tools__pill {
+  flex: none;
+  width: 46px;
+  height: 28px;
+  padding: 0;
+  border-radius: 6px;
+  font-size: 12px;
+  white-space: nowrap;
+  color: var(--vel-text);
+}
+
+.vel-tools__pill:hover {
+  background: var(--vel-hover);
+}
+
+.vel-tools__pill[data-active="true"] {
+  color: var(--vel-accent);
+  background: color-mix(in srgb, var(--vel-accent) 14%, transparent);
+}
+
+.vel-tools__row--colors {
+  gap: 4px;
+}
+
+/* Eight items (six swatches, "more", "clear") share a fixed-width panel, so the
+   width comes from the row rather than from each button — fixed pixels left the
+   last one clipped by 33px. */
+.vel-tools__row--colors {
+  gap: 2px;
+}
+
+.vel-tools__row--colors .vel-swatch {
+  flex: 1 1 0;
+  min-width: 0;
+  width: auto;
+  height: auto;
+  max-width: 18px;
+  aspect-ratio: 1;
+}
+
+.vel-swatch {
+  position: relative;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  border: 1px solid var(--vel-border-strong);
+  background: var(--swatch);
+  flex: none;
+}
+
+.vel-swatch[data-active="true"] {
+  box-shadow: 0 0 0 2px var(--vel-surface), 0 0 0 3px var(--vel-accent);
+}
+
+.vel-swatch--clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  color: var(--vel-muted);
+  font-size: 13px;
+  line-height: 1;
+}
+
+.vel-tools__wide {
+  flex: 1;
+  height: 30px;
+  border: 1px solid var(--vel-border);
+  border-radius: 6px;
+  font-size: 12px;
+  color: var(--vel-text);
+  background: var(--vel-raised);
+}
+
+.vel-tools__wide:hover {
+  background: var(--vel-hover);
+}
+
+.vel-tools__spacer {
+  flex: 1;
+}
+
+/* ------------------------------------------------------------------ search */
+
+.vel-search {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: var(--vel-search-width);
+  padding: 6px;
+  border: 1px solid var(--vel-border);
+  border-radius: 14px;
+  background: var(--vel-raised);
+  box-shadow: var(--vel-shadow);
+  z-index: 20;
+  animation: vel-surface-in var(--vel-dur-surface) var(--vel-ease-surface);
+}
+
+.vel-search[hidden] {
+  display: none;
+}
+
+@keyframes vel-surface-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.vel-search__row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 30px;
+}
+
+.vel-search__row--replace {
+  margin-top: 4px;
+}
+
+.vel-search__icon {
+  width: 16px;
+  height: 16px;
+  margin: 0 6px;
+  color: var(--vel-faint);
+  flex: none;
+}
+
+.vel-search input {
+  flex: 1;
+  min-width: 0;
+  height: 28px;
+  border: 0;
+  outline: none;
+  background: none;
+  font-size: 13px;
+  user-select: text;
+}
+
+.vel-search input::placeholder {
+  color: var(--vel-faint);
+}
+
+.vel-search__count {
+  font-size: 11px;
+  color: var(--vel-faint);
+  min-width: 34px;
+  text-align: right;
+}
+
+.vel-btn {
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 6px;
+  font-size: 12px;
+}
+
+.vel-btn--tertiary {
+  border: 1px solid var(--vel-border);
+  color: var(--vel-text);
+  background: var(--vel-raised);
+}
+
+.vel-btn--tertiary:hover {
+  background: var(--vel-hover);
+}
+
+.vel-btn--primary {
+  background: var(--vel-text);
+  color: var(--vel-surface);
+}
+
+.vel-btn--secondary {
+  border: 1px solid var(--vel-border);
+  color: var(--vel-text);
+}
+
+.vel-btn:disabled {
+  color: var(--vel-disabled);
+  border-color: var(--vel-border);
+  background: none;
+}
+
+/* --------------------------------------------------------------- scrim/modal */
+
+.vel-scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--vel-scrim);
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  animation: vel-surface-in 200ms var(--vel-ease-surface);
+}
+
+.vel-scrim[hidden] {
+  display: none;
+}
+
+.vel-modal {
+  width: min(440px, calc(100% - 32px));
+  padding: 24px;
+  border-radius: var(--vel-radius-floating);
+  background: var(--vel-raised);
+  box-shadow: var(--vel-shadow-modal);
+}
+
+.vel-modal__title {
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.vel-modal__message {
+  margin: 0;
+  font-size: 13px;
+  color: var(--vel-muted);
+  line-height: 1.6;
+  white-space: pre-wrap;
+  user-select: text;
+}
+
+.vel-modal__error {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--vel-danger-text);
+}
+
+.vel-modal__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 20px;
+  flex-wrap: wrap;
+}
+
+.vel-modal__actions .vel-btn {
+  height: var(--vel-control-height);
+  padding: 0 14px;
+}
+
+.vel-modal__actions .vel-btn--danger {
+  color: var(--vel-danger-text);
+  background: var(--vel-danger-bg);
+}
+
+.vel-modal__actions .vel-btn--danger:hover {
+  background: var(--vel-danger-bg-hover);
+}
+
+/* ------------------------------------------------------------------ export */
+
+/* Same shell as the settings card: one scrollable body, a fixed footer, so the
+   dialog keeps its shape when a paper size is added later. Two columns inside
+   the body: the controls, and the sheet they describe. */
+.vel-export {
+  display: flex;
+  flex-direction: column;
+  width: min(760px, calc(100% - 32px));
+  max-height: min(640px, calc(100% - 32px));
+  border-radius: var(--vel-radius-floating);
+  background: var(--vel-raised);
+  box-shadow: var(--vel-shadow-modal);
+  overflow: hidden;
+}
+
+.vel-export__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 248px;
+  gap: 20px;
+  padding: 0 24px 8px;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.vel-export__form {
+  padding-bottom: 8px;
+}
+
+.vel-export__error {
+  margin: 8px 0 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--vel-danger-text);
+}
+
+.vel-export__error[hidden] {
+  display: none;
+}
+
+/* ------------------------------------------------------------------ select */
+
+/* A native <select> takes its arrow from the platform, which disappears on a
+   dark surface; the box is stripped back and the chevron drawn in CSS. */
+.vel-select {
+  position: relative;
+  display: flex;
+  flex: 1 1 160px;
+  min-width: 0;
+}
+
+.vel-select select {
+  appearance: none;
+  width: 100%;
+  height: 30px;
+  padding: 0 26px 0 10px;
+  border: 1px solid var(--vel-border-strong);
+  border-radius: 6px;
+  background: var(--vel-bg);
+  color: var(--vel-text);
+  font-size: 13px;
+  cursor: pointer;
+  text-overflow: ellipsis;
+}
+
+.vel-select select:hover {
+  border-color: rgba(var(--vel-ink), 0.38);
+}
+
+.vel-select select:focus-visible {
+  outline: 2px solid var(--vel-focus-ring);
+  outline-offset: 1px;
+}
+
+.vel-select__chevron {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  width: 6px;
+  height: 6px;
+  border-right: 1.5px solid var(--vel-muted);
+  border-bottom: 1.5px solid var(--vel-muted);
+  transform: translateY(-70%) rotate(45deg);
+  pointer-events: none;
+}
+
+/* --------------------------------------------------------- custom size rows */
+
+.vel-choice__sub {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 0 6px 76px;
+  font-size: 12px;
+  color: var(--vel-muted);
+}
+
+.vel-choice__unit {
+  flex: none;
+}
+
+.vel-input--num {
+  width: 62px;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--vel-border-strong);
+  border-radius: 6px;
+  background: var(--vel-bg);
+  color: var(--vel-text);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.vel-input--num::-webkit-inner-spin-button,
+.vel-input--num::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
+
+.vel-input--num:focus-visible {
+  outline: 2px solid var(--vel-focus-ring);
+  outline-offset: 1px;
+}
+
+/* ----------------------------------------------------------------- preview */
+
+.vel-export__preview {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 4px 0 8px 20px;
+  border-left: 1px solid var(--vel-border);
+  min-width: 0;
+}
+
+.vel-preview__label {
+  font-size: 11px;
+  letter-spacing: 1px;
+  color: var(--vel-faint);
+}
+
+.vel-preview__stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 236px;
+  padding: 6px;
+  border: 1px solid var(--vel-border);
+  border-radius: 10px;
+  background: var(--vel-bg);
+}
+
+/* The sheet is paper in both themes: the printed page is white no matter what
+   the editor looks like, so the preview shows that rather than the theme. */
+.vel-preview__sheet {
+  display: flex;
+  flex: none;
+  background: #fdfdfb;
+  border-radius: 2px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.24), 0 0 0 1px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+}
+
+.vel-preview__area {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 2px;
+  border: 1px dashed rgba(0, 0, 0, 0.12);
+  overflow: hidden;
+}
+
+/* Ruled lines rather than a fixed count of bars: the text block has to fill
+   whatever height the chosen sheet leaves between the margins. */
+.vel-preview__text {
+  flex: 1;
+  min-height: 0;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    #d2d0ca 0 2px,
+    transparent 2px 7px
+  );
+}
+
+.vel-preview__line--title {
+  flex: none;
+  width: 56%;
+  height: 6px;
+  border-radius: 1px;
+  background: #6f6d68;
+}
+
+.vel-preview__meta {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--vel-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.vel-preview__hint {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.65;
+  color: var(--vel-muted);
+}
+
+/* Narrow window: the sheet moves under the controls instead of squeezing both. */
+@media (max-width: 760px) {
+  .vel-export__body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .vel-export__preview {
+    padding: 12px 0 4px;
+    border-left: 0;
+    border-top: 1px solid var(--vel-border);
+  }
+
+  .vel-preview__stage {
+    height: 160px;
+  }
+}
+
+/* ------------------------------------------------------------------- toast */
+
+.vel-toast {
+  position: absolute;
+  top: 24px;
+  left: 24px;
+  max-width: 420px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--vel-raised);
+  border: 1px solid var(--vel-border);
+  box-shadow: var(--vel-shadow);
+  font-size: 12px;
+  color: var(--vel-text);
+  z-index: 60;
+  animation: vel-surface-in 200ms var(--vel-ease-surface);
+}
+
+.vel-toast[hidden] {
+  display: none;
+}
+
+/* -------------------------------------------------------------- breakpoints */
+
+/* < 1024: the docked sidebar becomes a floating panel over the text. */
+.vel-window[data-side-mode="floating"] .vel-side {
+  position: absolute;
+  top: 8px;
+  bottom: 8px;
+  left: 56px;
+  width: var(--vel-sidebar-width);
+  border: 1px solid var(--vel-border);
+  border-radius: 12px;
+  background: var(--vel-raised);
+  box-shadow: var(--vel-shadow);
+  z-index: 30;
+  transform: translateX(0);
+  transition: transform var(--vel-dur-sidebar-in) var(--vel-ease-sidebar-in),
+    opacity var(--vel-dur-surface) var(--vel-ease-surface);
+}
+
+/* The closed offset has to clear `left` as well as the panel's own width.
+   `-100%` alone left the panel's right 36px on screen, and in a narrow window
+   that strip sat on top of the rail — the skills view showed a sliver of the
+   search box through it. */
+.vel-window[data-side-mode="floating"] .vel-side[data-open="false"] {
+  width: var(--vel-sidebar-width);
+  transform: translateX(calc(-100% - 64px));
+  opacity: 1;
+  pointer-events: none;
+}
+
+/* A floating panel still occupies its space. Sitting on top of the text hid the
+   whole document on a 900px window — the page has to bend around it instead, so
+   the panel reads as raised rather than as a hole in the editor. */
+.vel-window[data-side-mode="floating"] .vel-content {
+  transition: padding-left var(--vel-dur-sidebar-in) var(--vel-ease-sidebar-in),
+    padding-right var(--vel-dur-sidebar-in) var(--vel-ease-sidebar-in);
+}
+
+.vel-window[data-side-mode="floating"][data-side-open="true"] .vel-content {
+  padding-left: calc(var(--vel-sidebar-width) + 8px);
+}
+
+.vel-window[data-side-mode="floating"][data-tools-open="true"] .vel-content {
+  padding-right: calc(var(--vel-tools-width) + 8px);
+}
+
+/* < 1024: the tools column floats like the sidebar. It used to be `display:
+   none` below 980px, which made the preference look broken — the button stayed
+   lit while nothing ever appeared. */
+.vel-window[data-side-mode="floating"] .vel-tools {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  bottom: 8px;
+  width: var(--vel-tools-width);
+  border: 1px solid var(--vel-border);
+  border-radius: 12px;
+  background: var(--vel-raised);
+  box-shadow: var(--vel-shadow);
+  z-index: 30;
+  transform: translateX(0);
+  transition: transform var(--vel-dur-sidebar-in) var(--vel-ease-sidebar-in),
+    width var(--vel-dur-sidebar-in) var(--vel-ease-sidebar-in);
+}
+
+.vel-window[data-side-mode="floating"] .vel-tools[data-open="false"] {
+  width: var(--vel-tools-width);
+  padding: 0 12px 8px;
+  transform: translateX(calc(100% + 20px));
+  pointer-events: none;
+}
+
+/* Below 780 three columns cannot coexist: reserving both sides left the page
+   85px wide. The sidebar keeps its space (it is where you navigate from) while
+   the tools panel goes back to overlaying — it is a transient surface, and the
+   button that opened it is one click from closing it. */
+@media (max-width: 779px) {
+  .vel-window[data-side-mode="floating"][data-tools-open="true"] .vel-content {
+    padding-right: 0;
+  }
+}
+
+/* < 760: toolbar grows to 80px and the identity moves to a second row. */
+@media (max-width: 759px) {
+  .vel-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: center;
+    height: 80px;
+    gap: 6px;
+    padding: 0 8px 4px;
+  }
+
+  .vel-toolbar__left,
+  .vel-toolbar__right {
+    display: contents;
+  }
+
+  .vel-identity {
+    order: 10;
+    flex: 0 0 100%;
+    height: 22px;
+  }
+
+  .vel-identity__name {
+    max-width: none;
+  }
+
+  .vel-doc__column {
+    padding: 0 20px;
+  }
+}
+
+/* --------------------------------------------------------------- scrollbar */
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--vel-scrollbar-thumb);
+  border: 3px solid transparent;
+  border-left-width: 3px;
+  background-clip: content-box;
+  border-radius: 6px;
+  min-height: 32px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--vel-scrollbar-thumb-hover);
+  background-clip: content-box;
+}
+
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+::selection {
+  background: var(--vel-selection-bg);
+  color: var(--vel-selection-text);
+}
+
+/* ------------------------------------------------------------ segment/align */
+
+.vel-seg {
+  display: block;
+}
+
+.vel-render > .vel-seg:first-child > *:first-child {
+  margin-top: 0 !important;
+}
+
+[data-align="center"] {
+  text-align: center;
+}
+
+[data-align="right"] {
+  text-align: right;
+}
+
+.vel-row[data-selected="true"] {
+  outline: 1px solid var(--vel-focus-ring);
+  outline-offset: -1px;
+}
+
+/* -------------------------------------------------------------- context menu */
+
+.vel-menu {
+  position: fixed;
+  min-width: 236px;
+  /* The document menu is a couple of dozen items tall on a short window; a cap
+     with a scrollbar is better than a menu pressed against both edges. */
+  max-height: calc(100vh - 16px);
+  overflow-y: auto;
+  padding: 6px;
+  border: 1px solid var(--vel-border);
+  border-radius: 10px;
+  background: var(--vel-raised);
+  box-shadow: var(--vel-shadow-modal);
+  z-index: 80;
+  animation: vel-surface-in 120ms var(--vel-ease-surface);
+}
+
+.vel-menu__item {
+  display: grid;
+  grid-template-columns: 18px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 30px;
+  padding: 0 8px;
+  border-radius: 6px;
+  text-align: left;
+  font-size: 13px;
+  color: var(--vel-text);
+}
+
+.vel-menu__item:hover:not(:disabled),
+.vel-menu__item:focus-visible {
+  background: var(--vel-hover);
+  outline: none;
+}
+
+.vel-menu__item:disabled {
+  color: var(--vel-disabled);
+}
+
+.vel-menu__item[data-danger="true"] {
+  color: var(--vel-danger-text);
+}
+
+.vel-menu__item[data-danger="true"]:hover:not(:disabled),
+.vel-menu__item[data-danger="true"]:focus-visible {
+  background: var(--vel-danger-bg);
+}
+
+.vel-menu__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  color: var(--vel-faint);
+  font-family: var(--vel-font-mono);
+  font-size: 11px;
+  letter-spacing: -0.02em;
+}
+
+.vel-menu__icon svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 1.4;
+}
+
+.vel-menu__hint {
+  color: var(--vel-faint);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.vel-menu__sep {
+  height: 1px;
+  margin: 4px 6px;
+  background: var(--vel-border);
+}
+
+/* ------------------------------------------------------------------ settings */
+
+.vel-settings {
+  display: flex;
+  flex-direction: column;
+  width: min(560px, calc(100% - 32px));
+  max-height: min(700px, calc(100% - 32px));
+  border-radius: var(--vel-radius-floating);
+  background: var(--vel-raised);
+  box-shadow: var(--vel-shadow-modal);
+  overflow: hidden;
+}
+
+.vel-settings__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 20px 24px 12px;
+  flex: none;
+}
+
+.vel-settings__header h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.vel-settings__subtitle {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--vel-muted);
+}
+
+.vel-settings__close {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  font-size: 18px;
+  line-height: 1;
+  color: var(--vel-muted);
+}
+
+.vel-settings__close:hover {
+  background: var(--vel-hover);
+}
+
+.vel-settings__scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.vel-settings__body {
+  padding: 0 24px 8px;
+}
+
+.vel-settings__group {
+  margin-bottom: 18px;
+}
+
+.vel-settings__group-title {
+  margin: 0 0 8px;
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 1px;
+  color: var(--vel-faint);
+}
+
+.vel-choice {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 6px 0;
+}
+
+.vel-choice__caption {
+  width: 76px;
+  flex: none;
+  font-size: 13px;
+  color: var(--vel-text);
+}
+
+.vel-choice--switch {
+  justify-content: space-between;
+}
+
+.vel-pill {
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 6px;
+  font-size: 13px;
+  color: var(--vel-text);
+  border: 1px solid transparent;
+}
+
+.vel-pill:hover {
+  background: var(--vel-hover);
+}
+
+.vel-pill[aria-checked="true"] {
+  color: var(--vel-accent);
+  font-weight: 500;
+  border-color: color-mix(in srgb, var(--vel-accent) 45%, transparent);
+  background: color-mix(in srgb, var(--vel-accent) 10%, transparent);
+}
+
+.vel-accent {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--swatch);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.16);
+}
+
+.vel-accent[aria-checked="true"] {
+  box-shadow: 0 0 0 2px var(--vel-raised), 0 0 0 3px var(--vel-accent);
+}
+
+.vel-switch {
+  position: relative;
+  width: 44px;
+  height: 24px;
+  border-radius: 12px;
+  background: var(--vel-bg);
+  box-shadow: inset 0 0 0 1px var(--vel-border-strong);
+  transition: background 140ms var(--vel-ease-out);
+}
+
+.vel-switch[aria-checked="true"] {
+  background: var(--vel-accent);
+  box-shadow: none;
+}
+
+.vel-switch__knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--vel-muted);
+  transition: transform 140ms var(--vel-ease-out), background 140ms var(--vel-ease-out);
+}
+
+.vel-switch[aria-checked="true"] .vel-switch__knob {
+  transform: translateX(20px);
+  background: #ffffff;
+}
+
+.vel-settings__about p {
+  margin: 0 0 4px;
+  font-size: 12px;
+  color: var(--vel-muted);
+}
+
+.vel-settings__path {
+  font-family: var(--vel-font-mono);
+  font-size: 11px !important;
+  color: var(--vel-faint) !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.vel-settings__footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 24px 16px;
+  border-top: 1px solid var(--vel-border);
+  flex: none;
+}
+
+.vel-settings__footer .vel-btn {
+  height: var(--vel-control-height);
+  padding: 0 16px;
+}
+
+/* ---------------------------------------------------------------------------
+   Tool panel: heading levels and glyph buttons
+   --------------------------------------------------------------------------- */
+
+.vel-tools__row--levels {
+  gap: 2px;
+}
+
+.vel-tools__level {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 0;
+  min-width: 0;
+  height: 26px;
+  border-radius: 5px;
+  font-family: var(--vel-font-mono);
+  font-size: 10px;
+  color: var(--vel-text);
+}
+
+.vel-tools__level:hover {
+  background: var(--vel-hover);
+}
+
+.vel-tools__level[data-active="true"] {
+  color: var(--vel-accent);
+  background: color-mix(in srgb, var(--vel-accent) 14%, transparent);
+}
+
+.vel-tools__mark--glyph {
+  font-size: 14px;
+  line-height: 1;
+}
+
+/* --- Tool panel: table section ------------------------------------------- */
+
+.vel-tools__status {
+  margin: 6px 0 5px;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--vel-faint);
+  /* The readout changes with the caret; a fixed height stops the panel from
+     shifting while the selection moves. */
+  min-height: 16px;
+}
+
+/* Backlink rows sit at the bottom of the tool panel: they belong to the open
+   document, not to a global search, which is why they are not in the sidebar. */
+.vel-backlink {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  max-height: 170px;
+  overflow-y: auto;
+}
+
+.vel-backlink:empty {
+  display: none;
+}
+
+.vel-backlink__row {
+  display: block;
+  width: 100%;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--vel-text);
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: default;
+}
+
+.vel-backlink__row:hover {
+  background: var(--vel-hover);
+}
+
+.vel-tools__row--grid {
+  gap: 2px;
+}
+
+.vel-tools__caption {
+  flex: none;
+  width: 26px;
+  font-size: 11px;
+  line-height: 30px;
+  color: var(--vel-faint);
+}
+
+/* Four actions plus a caption have to share the 146px the card leaves, so the
+   width comes from the row instead of the fixed 33px a mark button carries. */
+.vel-tools__cell {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.vel-tools__mark:disabled,
+.vel-tools__wide:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+
+.vel-tools__mark:disabled:hover {
+  background: transparent;
+}
+
+.vel-tools__wide:disabled:hover {
+  background: var(--vel-raised);
+}
+
+.vel-swatch--more {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border-style: dashed;
+  color: var(--vel-muted);
+  font-size: 13px;
+  line-height: 1;
+}
+
+.vel-swatch--more:hover {
+  border-color: var(--vel-accent);
+  color: var(--vel-accent);
+}
+
+/* ---------------------------------------------------------------------------
+   Colour picker
+   --------------------------------------------------------------------------- */
+
+.vel-picker {
+  position: fixed;
+  z-index: 70;
+  width: 210px;
+  padding: 10px;
+  border: 1px solid var(--vel-border);
+  border-radius: 10px;
+  background: var(--vel-surface);
+  box-shadow: var(--vel-shadow-modal);
+}
+
+.vel-picker__sv {
+  position: relative;
+  height: 108px;
+  border-radius: 6px;
+  cursor: crosshair;
+  touch-action: none;
+  background:
+    linear-gradient(to top, #000, rgba(0, 0, 0, 0)),
+    linear-gradient(to right, #fff, hsl(var(--hue, 0) 100% 50%));
+}
+
+.vel-picker__sv-handle {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+}
+
+.vel-picker__hue {
+  position: relative;
+  height: 10px;
+  margin-top: 8px;
+  border-radius: 5px;
+  cursor: pointer;
+  touch-action: none;
+  background: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
+}
+
+.vel-picker__hue-handle {
+  position: absolute;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.4);
+  pointer-events: none;
+}
+
+.vel-picker__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.vel-picker__preview {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--vel-border-strong);
+  border-radius: 5px;
+}
+
+.vel-picker__field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+}
+
+.vel-picker__field span {
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: var(--vel-muted);
+}
+
+.vel-picker__field input {
+  flex: 1;
+  min-width: 0;
+  height: 24px;
+  padding: 0 6px;
+  border: 1px solid var(--vel-border);
+  border-radius: 5px;
+  background: var(--vel-bg);
+  color: var(--vel-text);
+  font-family: var(--vel-font-mono);
+  font-size: 11px;
+}
+
+.vel-picker__field input:focus {
+  outline: none;
+  border-color: var(--vel-accent);
+}
+
+.vel-picker__field input[data-invalid="true"] {
+  border-color: var(--vel-danger);
+}
+
+.vel-picker__swatches {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 5px;
+  margin-top: 10px;
+}
+
+.vel-picker__swatch {
+  width: 100%;
+  aspect-ratio: 1;
+  border: 1px solid var(--vel-border-strong);
+  border-radius: 50%;
+  background: var(--swatch);
+}
+
+.vel-picker__swatch[data-active="true"] {
+  box-shadow: 0 0 0 2px var(--vel-surface), 0 0 0 3px var(--vel-accent);
+}
+
+.vel-picker__clear {
+  width: 100%;
+  height: 26px;
+  margin-top: 9px;
+  border-radius: 6px;
+  font-size: 12px;
+  color: var(--vel-muted);
+}
+
+.vel-picker__clear:hover {
+  background: var(--vel-hover);
+  color: var(--vel-text);
+}
+
+/* ---------------------------------------------------------------------------
+   Table size picker
+   --------------------------------------------------------------------------- */
+
+.vel-gridpicker {
+  position: fixed;
+  z-index: 70;
+  padding: 10px;
+  border: 1px solid var(--vel-border);
+  border-radius: 10px;
+  background: var(--vel-surface);
+  box-shadow: var(--vel-shadow-modal);
+}
+
+.vel-gridpicker__caption {
+  margin-bottom: 7px;
+  font-size: 11px;
+  color: var(--vel-muted);
+}
+
+.vel-gridpicker__grid {
+  display: grid;
+  grid-template-columns: repeat(8, 16px);
+  gap: 3px;
+}
+
+.vel-gridpicker__cell {
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--vel-border-strong);
+  border-radius: 3px;
+  background: var(--vel-surface);
+}
+
+.vel-gridpicker__cell[data-on="true"] {
+  border-color: var(--vel-accent);
+  background: color-mix(in srgb, var(--vel-accent) 72%, transparent);
+}
+
+/* -------------------------------------------------------------------- print */
+/* WebView2 renders the PDF from this stylesheet, so these rules are the page:
+   the document column alone, full width of the printable box, and the app's
+   own chrome gone. Margins come from `PrintSettings`, never from `@page`. */
+
+@media print {
+  /* No `@page` margin on purpose: WebView2 takes the margins from
+     `PrintSettings`, and a CSS margin here would win over them. */
+
+  html,
+  body {
+    height: auto;
+    background: #ffffff;
+  }
+
+  .vel-toolbar,
+  .vel-rail,
+  .vel-side,
+  .vel-tools,
+  .vel-search,
+  .vel-toast,
+  .vel-scrim,
+  #floating-bar,
+  #link-editor,
+  .vel-code__copy {
+    display: none !important;
+  }
+
+  .vel-window,
+  .vel-body,
+  .vel-content,
+  .vel-doc {
+    display: block !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    border: 0 !important;
+  }
+
+  .vel-window,
+  .vel-content {
+    background: #ffffff !important;
+  }
+
+  .vel-content {
+    padding: 0 !important;
+  }
+
+  .vel-doc__page {
+    padding: 0 !important;
+  }
+
+  .vel-doc__column {
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .vel-render {
+    padding: 0 !important;
+  }
+
+  /* A heading at the foot of a sheet, with its body text overleaf, reads as a
+     mistake; the segment that holds it stays with what follows. */
+  .vel-render h1,
+  .vel-render h2,
+  .vel-render h3,
+  .vel-render h4,
+  .vel-render h5,
+  .vel-render h6 {
+    break-after: avoid;
+  }
+
+  /* A paragraph split across two sheets is unreadable, and a table that breaks
+     mid-row loses its header; both stay whole and start on the next page. */
+  .vel-seg,
+  .vel-tablewrap,
+  .vel-code,
+  .vel-quote,
+  .vel-list__item,
+  .vel-table tr {
+    break-inside: avoid;
+  }
+
+  .vel-tablewrap {
+    break-inside: auto;
+  }
+
+  .vel-table tr {
+    break-inside: avoid;
+  }
+}
+
+/* Skills workspace -------------------------------------------------------- */
+
+/* The skills view takes the whole content area instead of living beside the
+   document: editing a SKILL.md needs a field form, a body editor and a file
+   list at once, which does not fit in a 188px tool panel. */
+.vel-skills {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--vel-surface);
+  z-index: 3;
+}
+
+.vel-skills[hidden] {
+  display: none;
+}
+
+/* The document and the empty state stay in the DOM — their scroll position and
+   undo stack survive a trip through the skills view. */
+#app[data-skill="true"] .vel-empty,
+#app[data-skill="true"] .vel-doc {
+  display: none;
+}
+
+.vel-skills__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  flex: none;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--vel-border);
+}
+
+.vel-skills__title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--vel-text);
+}
+
+.vel-skills__filter {
+  flex: 1;
+  max-width: 260px;
+  height: 26px;
+  padding: 0 8px;
+  border: 1px solid var(--vel-border);
+  border-radius: 6px;
+  background: var(--vel-bg);
+  color: var(--vel-text);
+  font: inherit;
+  font-size: 12px;
+  outline: none;
+}
+
+.vel-skills__filter:focus {
+  border-color: var(--vel-border-strong);
+}
+
+.vel-skills__body {
+  display: grid;
+  grid-template-columns: 244px minmax(0, 1fr);
+  flex: 1;
+  min-height: 0;
+}
+
+.vel-skills__list {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 8px;
+  border-right: 1px solid var(--vel-border);
+  overflow-y: auto;
+}
+
+.vel-skills__group {
+  margin: 8px 6px 4px;
+  font-size: 11px;
+  color: var(--vel-faint);
+}
+
+.vel-skills__group:first-child {
+  margin-top: 0;
+}
+
+/* A row is a wrapper, not a button: manual sources carry their own remove
+   button, and a button cannot contain another one. */
+.vel-skills__item {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  width: 100%;
+  padding-right: 4px;
+  border-radius: 6px;
+}
+
+.vel-skills__item:hover {
+  background: var(--vel-hover);
+}
+
+.vel-skills__item[data-current="true"] {
+  background: var(--vel-selection-bg);
+}
+
+.vel-skills__open {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  flex: 1;
+  min-width: 0;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  cursor: default;
+}
+
+.vel-skills__item-name {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--vel-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.vel-skills__item-desc {
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--vel-faint);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.vel-skills__empty {
+  margin: 12px 6px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--vel-faint);
+}
+
+.vel-skills__main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.vel-skills__placeholder {
+  margin: 24px;
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--vel-faint);
+}
+
+.vel-skills__editor {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+.vel-skills__editor[hidden] {
+  display: none;
+}
+
+.vel-skills__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: none;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--vel-border);
+  max-height: 46%;
+  overflow-y: auto;
+}
+
+.vel-skills__row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.vel-skills__row--area {
+  align-items: flex-start;
+}
+
+.vel-skills__label {
+  flex: none;
+  width: 62px;
+  font-size: 12px;
+  color: var(--vel-muted);
+}
+
+.vel-skills__label--wide {
+  width: auto;
+  margin-left: 10px;
+}
+
+.vel-skills__input {
+  flex: 1;
+  min-width: 0;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--vel-border);
+  border-radius: 6px;
+  background: var(--vel-bg);
+  color: var(--vel-text);
+  font: inherit;
+  font-size: 12px;
+  outline: none;
+}
+
+.vel-skills__input:focus,
+.vel-skills__area:focus {
+  border-color: var(--vel-border-strong);
+}
+
+.vel-skills__input[readonly] {
+  color: var(--vel-faint);
+  background: transparent;
+  border-color: transparent;
+}
+
+.vel-skills__area {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 8px;
+  border: 1px solid var(--vel-border);
+  border-radius: 6px;
+  background: var(--vel-bg);
+  color: var(--vel-text);
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.6;
+  resize: vertical;
+  outline: none;
+}
+
+.vel-skills__badge {
+  flex: none;
+  padding: 1px 7px;
+  border-radius: 9px;
+  background: var(--vel-hover);
+  color: var(--vel-muted);
+  font-size: 11px;
+}
+
+.vel-skills__badge[data-source="project"] {
+  background: var(--vel-selection-bg);
+  color: var(--vel-text);
+}
+
+.vel-skills__badge[data-source="manual"] {
+  background: transparent;
+  border: 1px solid var(--vel-border);
+  color: var(--vel-muted);
+}
+
+.vel-skills__extra {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-top: 2px;
+}
+
+.vel-skills__extra[hidden] {
+  display: none;
+}
+
+.vel-skills__extra-line {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--vel-faint);
+}
+
+.vel-skills__extra-key {
+  flex: none;
+  width: 96px;
+  color: var(--vel-muted);
+}
+
+.vel-skills__extra-value {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vel-skills__body-editor {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  padding: 10px 16px 0;
+}
+
+.vel-skills__section {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex: none;
+  margin-bottom: 6px;
+}
+
+.vel-skills__section-title {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--vel-muted);
+}
+
+.vel-skills__hint {
+  font-size: 11px;
+  color: var(--vel-faint);
+}
+
+/* A plain textarea, not the rich editor: skill bodies are instructions for a
+   model, and markdown indentation has to survive exactly as typed. */
+.vel-skills__code {
+  flex: 1;
+  min-height: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--vel-border);
+  border-radius: 8px;
+  background: var(--vel-bg);
+  color: var(--vel-text);
+  font-family: var(--vel-font-mono);
+  font-size: 12.5px;
+  line-height: 1.7;
+  resize: none;
+  outline: none;
+  tab-size: 2;
+}
+
+.vel-skills__code:focus {
+  border-color: var(--vel-border-strong);
+}
+
+/* Edit / preview switch for the body.  Same shape as the document mode switch
+   so the two read as the same control in two places. */
+.vel-skills__modes {
+  display: flex;
+  gap: 1px;
+  margin-left: auto;
+  padding: 1px;
+  border-radius: 6px;
+  background: var(--vel-hover);
+}
+
+.vel-skills__mode {
+  padding: 2px 8px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--vel-muted);
+  font: inherit;
+  font-size: 11px;
+  line-height: 1.5;
+  cursor: pointer;
+}
+
+.vel-skills__mode[data-checked="true"] {
+  background: var(--vel-surface);
+  color: var(--vel-text);
+  box-shadow: var(--vel-shadow-sm);
+}
+
+.vel-skills__mode:focus-visible {
+  outline: 2px solid var(--vel-focus);
+  outline-offset: 1px;
+}
+
+/* The preview reuses the document renderer, so the block classes are already
+   styled; only the frame is different (a card instead of the page column).
+   Both body metrics are overridden here rather than setting a font-size, so the
+   heading scale — which is calculated from `--vel-body-size` — shrinks with the
+   text instead of towering over a 500 px column. */
+.vel-skills__preview {
+  --vel-body-size: 14px;
+  --vel-body-line-height: 24px;
+  flex: 1;
+  min-height: 0;
+  padding: 12px 14px 24px;
+  border: 1px solid var(--vel-border);
+  border-radius: 8px;
+  background: var(--vel-bg);
+  overflow: auto;
+}
+
+.vel-skills__preview[hidden] {
+  display: none;
+}
+
+/* Manual sources can be taken out again; built-in roots cannot, so the button
+   only exists on the rows the user added. */
+.vel-skills__remove {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--vel-faint);
+  cursor: pointer;
+  opacity: 0;
+}
+
+.vel-skills__remove svg {
+  width: 11px;
+  height: 11px;
+}
+
+.vel-skills__item:hover .vel-skills__remove,
+.vel-skills__remove:focus-visible {
+  opacity: 1;
+}
+
+.vel-skills__remove:hover {
+  background: var(--vel-hover);
+  color: var(--vel-text);
+}
+
+.vel-skills__footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 46px;
+  flex: none;
+  padding: 0 16px;
+  border-top: 1px solid var(--vel-border);
+  margin-top: 10px;
+}
+
+.vel-skills__files {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow: hidden;
+}
+
+.vel-skills__files-summary {
+  font-size: 11px;
+  color: var(--vel-faint);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.vel-skills__status {
+  flex: none;
+  font-size: 11px;
+  color: var(--vel-faint);
+}
+
+@media (max-width: 860px) {
+  .vel-skills__body {
+    grid-template-columns: 184px minmax(0, 1fr);
+  }
+  .vel-skills__label {
+    width: 48px;
+  }
+}

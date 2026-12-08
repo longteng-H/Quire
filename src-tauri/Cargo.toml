@@ -1,0 +1,46 @@
+[package]
+name = "vellora-tauri"
+version = "0.1.7"
+description = "Vellora WebView edition"
+edition = "2021"
+rust-version = "1.77"
+
+[lib]
+name = "vellora_tauri_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+# Replaces the Qt build's `QLocalServer` hand-off: a second launch forwards its
+# path to the running instance instead of opening a second window.
+tauri-plugin-single-instance = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+base64 = "0.22"
+trash = "5"
+vellora-core = { path = "../kernel/core" }
+vellora-md = { path = "../kernel/md" }
+
+# The editor's context menu replaces the WebView's own menu, so cut, copy and
+# paste have to be reachable from a page that may not read the clipboard.
+[target.'cfg(windows)'.dependencies]
+# PDF export goes through WebView2's own printer, which lives in these COM
+# interfaces; `windows-core` only supplies `Ref`/`Interface` used with them.
+webview2-com = "0.39"
+windows-core = "0.62"
+windows-sys = { version = "0.61", features = [
+  "Win32_Foundation",
+  "Win32_System_DataExchange",
+  "Win32_System_Memory",
+  "Win32_System_Ole",
+] }
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+strip = true

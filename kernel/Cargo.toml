@@ -1,0 +1,24 @@
+[workspace]
+resolver = "2"
+members = ["core", "md"]
+
+# This is a trimmed copy of the Vellora kernel, kept inside the Quire repository
+# so a clone builds without fetching a second project. `core` and `md` are
+# verbatim copies of the sources Quire 0.1.7 was built and verified against;
+# see README.md in this directory for provenance and how the upstream project
+# differs.
+[workspace.package]
+version = "0.1.7"
+edition = "2021"
+license = "MIT"
+authors = ["Vellora Contributors"]
+
+[workspace.dependencies]
+base64 = "0.23"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "=0.10.9"
+tempfile = "=3.27.0"
+thiserror = "2"
+url = "2"
+windows-sys = "=0.61.2"

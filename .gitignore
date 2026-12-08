@@ -1,0 +1,20 @@
+node_modules/
+dist/
+dist-installer/
+dist-portable/
+src-tauri/target/
+src-tauri/gen/
+kernel/target/
+*.log
+
+# 本地快照与开发探针（截图、CDP 脚本，内含本机路径，不进仓库）
+backup-*/
+.devdocs/
+
+# 图标探索过程的候选稿，只有 quire.svg 与生成出来的成品需要进仓库
+src-tauri/icons/candidates*/
+src-tauri/icons/hash-tests/
+
+# OS noise
+.DS_Store
+Thumbs.db

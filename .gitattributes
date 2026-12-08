@@ -1,0 +1,9 @@
+# 统一换行：仓库内存 LF，工作区按平台检出。
+* text=auto
+
+# 二进制资产不做任何转换，否则图标与 exe 会被破坏。
+*.exe binary
+*.ico binary
+*.png binary
+*.dll binary
+*.zip binary
